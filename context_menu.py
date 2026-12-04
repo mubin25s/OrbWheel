@@ -41,13 +41,17 @@ def get_pythonw_path() -> Path:
 
 
 def install_context_menu() -> None:
-    """Register OrbConvert in HKCU Explorer right-click menu for all files."""
-    project_dir = Path(__file__).resolve().parent
-    main_py = project_dir / "main.py"
-    icon_path = ensure_icon(project_dir / "assets" / "orbwheel.ico")
-    pythonw = get_pythonw_path()
-
-    command = f'"{pythonw}" "{main_py}" "%1"'
+    """Register OrbWheel in HKCU Explorer right-click menu for all files."""
+    if getattr(sys, "frozen", False):
+        exe_path = Path(sys.executable).resolve()
+        icon_path = ensure_icon(exe_path.parent / "assets" / "orbwheel.ico")
+        command = f'"{exe_path}" "%1"'
+    else:
+        project_dir = Path(__file__).resolve().parent
+        main_py = project_dir / "main.py"
+        icon_path = ensure_icon(project_dir / "assets" / "orbwheel.ico")
+        pythonw = get_pythonw_path()
+        command = f'"{pythonw}" "{main_py}" "%1"'
 
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, REG_SHELL_KEY) as key:
         winreg.SetValueEx(key, "", 0, winreg.REG_SZ, APP_NAME)
@@ -81,7 +85,7 @@ def uninstall_context_menu() -> None:
 
 
 def main() -> None:
-        parser = argparse.ArgumentParser(description="Manage OrbWheel Windows context menu.")
+    parser = argparse.ArgumentParser(description="Manage OrbWheel Windows context menu.")
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--install", action="store_true", help="Register right-click menu entry")
     group.add_argument("--uninstall", action="store_true", help="Remove right-click menu entry")
